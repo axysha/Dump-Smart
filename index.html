@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NYC Drop-Off Finder | Food Scraps &amp; Electronics</title>
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-mark">NYC</span>
+      <span class="brand-name">Drop-Off Finder</span>
+    </div>
+    <p class="tagline">Find where to recycle food scraps and electronics near you.</p>
+  </div>
+</header>
+
+<main>
+  <section class="filter-bar">
+    <div class="filter-group">
+      <label for="borough-select">Borough</label>
+      <select id="borough-select">
+        <option value="all">All boroughs</option>
+        <option value="Manhattan">Manhattan</option>
+        <option value="Brooklyn">Brooklyn</option>
+        <option value="Queens">Queens</option>
+        <option value="Bronx">Bronx</option>
+        <option value="Staten Island">Staten Island</option>
+      </select>
+    </div>
+
+    <div class="filter-group toggles">
+      <label class="toggle-label">
+        <input type="checkbox" id="toggle-food" checked />
+        <span class="toggle-pill food">Food scraps</span>
+      </label>
+      <label class="toggle-label">
+        <input type="checkbox" id="toggle-electronics" checked />
+        <span class="toggle-pill electronics">Electronics</span>
+      </label>
+    </div>
+
+    <div class="filter-group search">
+      <label for="search-input">Search</label>
+      <input type="text" id="search-input" placeholder="Site name or address" />
+    </div>
+  </section>
+
+  <section class="results-area">
+    <div id="map"></div>
+
+    <aside class="results-list" id="results-list" aria-live="polite">
+      <div class="results-count" id="results-count">Loading sites…</div>
+      <ul id="results-items"></ul>
+    </aside>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>Data from NYC Open Data. Built for a one-day hackathon.</p>
+</footer>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
