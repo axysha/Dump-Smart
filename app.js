@@ -107,10 +107,19 @@ function iconFor(type) {
   });
 }
 
+function ensureUrl(url) {
+  if (!url) return null;
+  const trimmed = String(url).trim();
+  if (!trimmed) return null;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}
+
 function popupHtml(site) {
   const typeLabel = site.type === "food" ? "Food scrap drop-off" : "Electronics drop-off";
   let html = `<strong>${site.name}</strong><br/>${typeLabel}<br/>${site.address}<br/>${site.hours}`;
-  if (site.website) html += `<br/><a href="${site.website}" target="_blank" rel="noopener">Website</a>`;
+  const href = ensureUrl(site.website);
+  if (href) html += `<br/><a href="${href}" target="_blank" rel="noopener">Website</a>`;
   return html;
 }
 
@@ -195,6 +204,13 @@ async function init() {
 
   try {
     allSites = await loadAllSites();
+    // Log raw website values for the first 20 food sites with non-empty website
+    const foodWithWeb = allSites
+      .filter((s) => s.type === "food" && s.website && String(s.website).trim())
+      .slice(0, 20);
+    console.group("First 20 food site.website raw values");
+    foodWithWeb.forEach((s, i) => console.log(`${i + 1}:`, s.website));
+    console.groupEnd();
     applyFilters();
   } catch (err) {
     console.error(err);
