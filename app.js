@@ -62,6 +62,7 @@ function normalizeFoodScrap(row) {
     hostedBy: row.hosted_by || "",
     notes: row.notes || "",
     website: row.website || "",
+    neighborhood: row.ntaname || "",
     lat,
     lng,
   };
@@ -79,6 +80,7 @@ function normalizeElectronics(row) {
     borough: row.borough || "",
     hours: "Call ahead to confirm hours",
     zipcode: row.zipcode || "",
+    neighborhood: row.ntaname || "",
     lat,
     lng,
   };
@@ -141,27 +143,119 @@ function ensureUrl(url) {
   return `https://${trimmed}`;
 }
 
-function popupHtml(site) {
-  if (site.type === "food") {
-    const seasonality = site.openMonths || "Year-round";
-    let html = `<strong>${site.name}</strong><br/>`;
-    html += `Food scrap drop-off &middot; ${site.borough} &middot; ${seasonality}<br/>`;
-    html += `${site.address}<br/>${site.hours}<br/>`;
-    html += `Hosted by: ${site.hostedBy}`;
-    if (site.notes) html += `<br/>${site.notes}`;
-    const href = ensureUrl(site.website);
-    if (href) html += `<br/><a href="${href}" target="_blank" rel="noopener">Website</a>`;
-    return html;
+function detailCardHtml(site) {
+  const isFood = site.type === "food";
+  const categoryClass = isFood ? "food" : "electronics";
+  const categoryLabel = isFood ? "Food Scraps" : "Electronics";
+
+  let html = `
+    <div class="detail-topbar">
+      <button type="button" class="detail-back">&larr; Back to results</button>
+      <button type="button" class="detail-close" aria-label="Close">&times;</button>
+    </div>
+    <h2 class="detail-name">${site.name}</h2>
+    <p class="detail-address">${site.address}</p>
+    <div class="detail-tags">
+      <span class="tag tag-borough">${site.borough}</span>
+      <span class="tag tag-type ${categoryClass}">${categoryLabel}</span>
+  `;
+  if (!isFood && site.zipcode) {
+    html += `<span class="tag tag-zip">ZIP ${site.zipcode}</span>`;
+  }
+  html += `</div><div class="detail-divider"></div>`;
+
+  if (isFood) {
+    html += `
+      <div class="detail-rows">
+        <div class="detail-row">
+          <span class="detail-row-icon">🕐</span>
+          <div>
+            <div class="detail-row-label">Hours</div>
+            <div class="detail-row-value">${site.hours}</div>
+          </div>
+        </div>
+        <div class="detail-row">
+          <span class="detail-row-icon">📅</span>
+          <div>
+            <div class="detail-row-label">Open Months</div>
+            <div class="detail-row-value">${site.openMonths || "Year-round"}</div>
+          </div>
+        </div>
+        <div class="detail-row">
+          <span class="detail-row-icon">👤</span>
+          <div>
+            <div class="detail-row-label">Hosted By</div>
+            <div class="detail-row-value">${site.hostedBy}</div>
+          </div>
+        </div>
+      </div>
+    `;
+    if (site.notes) {
+      html += `<div class="detail-callout"><span class="detail-callout-icon">&#9432;</span><span>${site.notes}</span></div>`;
+    }
   }
 
-  return `<strong>${site.name}</strong><br/>Electronics drop-off &middot; ${site.borough}<br/>${site.address}`;
+  if (site.neighborhood) {
+    html += `
+      <div class="detail-row detail-neighborhood">
+        <span class="detail-row-icon">📍</span>
+        <div>
+          <div class="detail-row-label">Neighborhood</div>
+          <div class="detail-row-value">${site.neighborhood}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  const directionsHref = `https://www.google.com/maps/dir/?api=1&destination=${site.lat},${site.lng}`;
+  html += `<div class="detail-footer">`;
+  html += `<a class="detail-btn detail-btn-primary" href="${directionsHref}" target="_blank" rel="noopener">Get Directions</a>`;
+  if (isFood) {
+    const href = ensureUrl(site.website);
+    if (href) {
+      html += `<a class="detail-btn detail-btn-secondary" href="${href}" target="_blank" rel="noopener">Visit Website ↗</a>`;
+    }
+  }
+  html += `</div>`;
+
+  return html;
+}
+
+function openDetailCard(site) {
+  const listView = document.getElementById("list-view");
+  const detailView = document.getElementById("detail-view");
+  const resultsList = document.getElementById("results-list");
+
+  detailView.innerHTML = detailCardHtml(site);
+  listView.hidden = true;
+  detailView.hidden = false;
+  resultsList.scrollTop = 0;
+  resultsList.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function closeDetailCard() {
+  document.getElementById("detail-view").hidden = true;
+  document.getElementById("list-view").hidden = false;
+}
+
+function wireUpDetailCard() {
+  const detailView = document.getElementById("detail-view");
+
+  detailView.addEventListener("click", (e) => {
+    if (e.target.closest(".detail-back") || e.target.closest(".detail-close")) {
+      closeDetailCard();
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !detailView.hidden) closeDetailCard();
+  });
 }
 
 function renderMarkers(sites) {
   markerLayer.clearLayers();
   sites.forEach((site) => {
     const marker = L.marker([site.lat, site.lng], { icon: iconFor(site.type) });
-    marker.bindPopup(popupHtml(site));
+    marker.on("click", () => openDetailCard(site));
     marker.addTo(markerLayer);
   });
 }
@@ -170,42 +264,22 @@ function renderMarkers(sites) {
 // RESULTS LIST
 // ─────────────────────────────────────────────────────────
 
-function foodCardHtml(site) {
-  const seasonality = site.openMonths || "Year-round";
-  let html = `
-    <div class="card-row">
-      <div class="card-icon food">🥦</div>
-      <div class="card-main">
-        <div class="card-name">${site.name}</div>
-        <div class="card-address">${site.address}</div>
-      </div>
-    </div>
-    <div class="card-tags">
-      <span class="tag tag-borough">${site.borough}</span>
-      <span class="tag tag-type food">Food Scraps</span>
-      <span class="tag tag-season">${seasonality}</span>
-    </div>
-    <div class="card-hours">${site.hours}</div>
-    <div class="card-hosted">Hosted by: ${site.hostedBy}</div>
-  `;
-  if (site.notes) html += `<div class="card-notes">${site.notes}</div>`;
-  const href = ensureUrl(site.website);
-  if (href) html += `<a class="card-website" href="${href}" target="_blank" rel="noopener">Website</a>`;
-  return html;
-}
+function resultCardHtml(site) {
+  const isFood = site.type === "food";
+  const categoryClass = isFood ? "food" : "electronics";
+  const categoryLabel = isFood ? "Food Scraps" : "Electronics";
+  const emoji = isFood ? "🥦" : "💻";
 
-function electronicsCardHtml(site) {
   return `
     <div class="card-row">
-      <div class="card-icon electronics">💻</div>
+      <div class="card-icon ${categoryClass}">${emoji}</div>
       <div class="card-main">
         <div class="card-name">${site.name}</div>
-        <div class="card-address">${site.address}</div>
+        <div class="card-tags">
+          <span class="tag tag-borough">${site.borough}</span>
+          <span class="tag tag-type ${categoryClass}">${categoryLabel}</span>
+        </div>
       </div>
-    </div>
-    <div class="card-tags">
-      <span class="tag tag-borough">${site.borough}</span>
-      <span class="tag tag-type electronics">Electronics</span>
     </div>
   `;
 }
@@ -220,10 +294,10 @@ function renderList(sites) {
   sites.forEach((site) => {
     const li = document.createElement("li");
     li.className = "result-card";
-    li.innerHTML = site.type === "food" ? foodCardHtml(site) : electronicsCardHtml(site);
+    li.innerHTML = resultCardHtml(site);
     li.addEventListener("click", () => {
       map.setView([site.lat, site.lng], 15);
-      L.popup().setLatLng([site.lat, site.lng]).setContent(popupHtml(site)).openOn(map);
+      openDetailCard(site);
     });
     listEl.appendChild(li);
   });
@@ -298,6 +372,7 @@ function wireUpControls() {
 async function init() {
   initMap();
   wireUpControls();
+  wireUpDetailCard();
 
   try {
     allSites = await loadAllSites();

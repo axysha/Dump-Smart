@@ -26,8 +26,14 @@
 
 <main>
   <section class="hero">
-    <h1 class="hero-title">DumpSmart</h1>
-    <p class="hero-subhead">New York City can get dirty, find locations near you to get rid of waste you can't put in regular trash.</p>
+    <h1 class="hero-title">
+      DumpSmart
+      <span class="hero-icon">
+        <!-- Fallback: load external SVG so animations render without inlining large markup -->
+        <object type="image/svg+xml" data="Dust-Bin.svg" aria-label="Dust bin animation"></object>
+      </span>
+    </h1>
+    <p class="hero-subhead">New York City gets dirty. Find locations near you to get rid of waste you can't put in regular trash.</p>
   </section>
 
   <section class="filter-bar">
@@ -64,8 +70,11 @@
     <div id="map"></div>
 
     <aside class="results-list" id="results-list" aria-live="polite">
-      <div class="results-count" id="results-count">Loading sites…</div>
-      <ul id="results-items"></ul>
+      <div id="list-view">
+        <div class="results-count" id="results-count">Loading sites…</div>
+        <ul id="results-items"></ul>
+      </div>
+      <div id="detail-view" class="detail-card" hidden></div>
     </aside>
   </section>
 </main>
