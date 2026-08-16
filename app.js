@@ -13,6 +13,20 @@ const ELECTRONICS_ENDPOINT = "https://data.cityofnewyork.us/resource/wshr-5vic.j
 // $limit=5000 to make sure we're not silently truncated (Socrata defaults to 1000 rows)
 const QUERY_SUFFIX = "?$limit=5000";
 
+const NYC_CENTER = [40.7128, -73.9560];
+const NYC_ZOOM = 11;
+
+// Fallback centers used when a borough has zero matching sites for the
+// current category toggles, so fitBounds never runs on an empty set.
+const BOROUGH_CENTERS = {
+  Manhattan: [40.7831, -73.9712],
+  Brooklyn: [40.6782, -73.9442],
+  Queens: [40.7282, -73.7949],
+  Bronx: [40.8448, -73.8648],
+  "Staten Island": [40.5795, -74.1502],
+};
+const BOROUGH_FALLBACK_ZOOM = 12;
+
 // ─────────────────────────────────────────────────────────
 // STATE
 // ─────────────────────────────────────────────────────────
@@ -87,7 +101,7 @@ async function loadAllSites() {
 // ─────────────────────────────────────────────────────────
 
 function initMap() {
-  map = L.map("map").setView([40.7128, -73.9560], 11); // centered on NYC
+  map = L.map("map").setView(NYC_CENTER, NYC_ZOOM); // centered on NYC
 
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: "&copy; OpenStreetMap contributors",
@@ -111,17 +125,11 @@ function initMap() {
 function iconFor(type) {
   const isFood = type === "food";
   const color = isFood ? "var(--compost-green)" : "var(--civic-blue)";
-  const emoji = isFood ? "🥦" : "💻";
   return L.divIcon({
     className: "",
-    html: `
-      <div class="marker-pin">
-        <div class="marker-badge" style="background:${color};">${emoji}</div>
-        <div class="marker-tail" style="border-top-color:${color};"></div>
-      </div>
-    `,
-    iconSize: [32, 36],
-    iconAnchor: [16, 36],
+    html: `<div class="marker-pin" style="background:${color};"></div>`,
+    iconSize: [16, 16],
+    iconAnchor: [8, 8],
   });
 }
 
@@ -247,6 +255,33 @@ function applyFilters() {
   const filtered = getFilteredSites();
   renderMarkers(filtered);
   renderList(filtered);
+  return filtered;
+}
+
+// Recenters/zooms the map to the given borough's filtered sites. Falls back
+// to the borough's general center point when there are no matching sites
+// (e.g. a category toggle excludes everything in that borough), since
+// fitBounds throws on an empty set of coordinates.
+function updateMapView(borough, filteredSites) {
+  if (borough === "all") {
+    map.setView(NYC_CENTER, NYC_ZOOM);
+    return;
+  }
+
+  if (filteredSites.length === 0) {
+    const fallbackCenter = BOROUGH_CENTERS[borough] || NYC_CENTER;
+    map.setView(fallbackCenter, BOROUGH_FALLBACK_ZOOM);
+    return;
+  }
+
+  const bounds = L.latLngBounds(filteredSites.map((site) => [site.lat, site.lng]));
+  map.fitBounds(bounds, { padding: [40, 40] });
+}
+
+function onBoroughChange() {
+  const filtered = applyFilters();
+  const borough = document.getElementById("borough-select").value;
+  updateMapView(borough, filtered);
 }
 
 // ─────────────────────────────────────────────────────────
@@ -254,7 +289,7 @@ function applyFilters() {
 // ─────────────────────────────────────────────────────────
 
 function wireUpControls() {
-  document.getElementById("borough-select").addEventListener("change", applyFilters);
+  document.getElementById("borough-select").addEventListener("change", onBoroughChange);
   document.getElementById("toggle-food").addEventListener("change", applyFilters);
   document.getElementById("toggle-electronics").addEventListener("change", applyFilters);
   document.getElementById("search-input").addEventListener("input", applyFilters);
