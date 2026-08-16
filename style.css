@@ -148,6 +148,12 @@ select, input[type="text"] {
   background: white;
   transition: all 0.15s ease;
 }
+.toggle-pill.food {
+  border-color: var(--compost-green);
+}
+.toggle-pill.electronics {
+  border-color: var(--civic-blue-dark);
+}
 .toggle-label input:checked + .toggle-pill.food {
   background: var(--compost-green);
   border-color: var(--compost-green-dark);
@@ -266,8 +272,9 @@ select, input[type="text"] {
   min-width: 0;
 }
 .result-card .card-name {
-  font-weight: 700;
-  font-size: 0.95rem;
+  font-weight: 550;
+  font-size: 1rem;
+  color: #1b1b1b;
 }
 .card-tags {
   display: flex;
@@ -279,7 +286,7 @@ select, input[type="text"] {
   display: inline-block;
   padding: 2px 9px;
   border-radius: 999px;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 600;
   background: #e6e6e4;
   color: #1a4b8c;
@@ -290,6 +297,38 @@ select, input[type="text"] {
 }
 .tag-type.electronics {
   background: #dfeaf9;
+  color: var(--civic-blue-dark);
+}
+
+/* About section */
+.about-section {
+  max-width: var(--content-max);
+  margin: 16px auto 40px;
+  padding: 20px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-family: 'Work Sans', system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.about-title {
+  margin: 0 0 12px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--civic-blue);
+}
+.about-section p {
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+.about-section p:last-child {
+  margin-bottom: 0;
+}
+.about-section a {
+  color: var(--civic-blue);
+}
+.about-section a:hover,
+.about-section a:focus-visible {
   color: var(--civic-blue-dark);
 }
 
@@ -374,8 +413,8 @@ select, input[type="text"] {
 .detail-name {
   margin: 0 0 4px;
   font-size: 1.3rem;
-  font-weight: 800;
-  color: var(--civic-blue);
+  font-weight: 700;
+  color: #1b1b1b;
 }
 .detail-address {
   margin: 0 0 10px;
@@ -421,6 +460,20 @@ select, input[type="text"] {
 }
 .detail-row-value {
   color: var(--ink);
+}
+.detail-app-links {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.detail-app-link {
+  color: var(--civic-blue);
+  text-decoration: underline;
+}
+.detail-app-link:hover,
+.detail-app-link:focus-visible,
+.detail-app-link:active {
+  color: var(--civic-blue-dark);
 }
 .detail-callout {
   display: flex;

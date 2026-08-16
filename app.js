@@ -63,6 +63,8 @@ function normalizeFoodScrap(row) {
     notes: row.notes || "",
     website: row.website || "",
     neighborhood: row.ntaname || "",
+    appIos: row.app_ios || "",
+    appAndroid: row.app_android || "",
     lat,
     lng,
   };
@@ -188,6 +190,26 @@ function detailCardHtml(site) {
             <div class="detail-row-value">${site.hostedBy}</div>
           </div>
         </div>
+    `;
+
+    const iosHref = ensureUrl(site.appIos);
+    const androidHref = ensureUrl(site.appAndroid);
+    if (iosHref || androidHref) {
+      html += `
+        <div class="detail-row">
+          <span class="detail-row-icon">📱</span>
+          <div>
+            <div class="detail-row-label">Download Mobile App</div>
+            <div class="detail-row-value detail-app-links">
+              ${iosHref ? `<a class="detail-app-link" href="${iosHref}" target="_blank" rel="noopener">App iOS</a>` : ""}
+              ${androidHref ? `<a class="detail-app-link" href="${androidHref}" target="_blank" rel="noopener">App Android</a>` : ""}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    html += `
       </div>
     `;
     if (site.notes) {
