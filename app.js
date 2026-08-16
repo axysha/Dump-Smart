@@ -95,15 +95,33 @@ function initMap() {
   }).addTo(map);
 
   markerLayer = L.layerGroup().addTo(map);
+
+  const legend = L.control({ position: "bottomleft" });
+  legend.onAdd = function () {
+    const div = L.DomUtil.create("div", "map-legend");
+    div.innerHTML = `
+      <div class="legend-item"><span class="legend-dot food"></span>Food Scraps</div>
+      <div class="legend-item"><span class="legend-dot electronics"></span>Electronics</div>
+    `;
+    return div;
+  };
+  legend.addTo(map);
 }
 
 function iconFor(type) {
-  const color = type === "food" ? "#3f7d3f" : "#1f7a72";
+  const isFood = type === "food";
+  const color = isFood ? "var(--compost-green)" : "var(--civic-blue)";
+  const emoji = isFood ? "🥦" : "💻";
   return L.divIcon({
     className: "",
-    html: `<div style="background:${color};width:16px;height:16px;border-radius:50%;border:2px solid white;box-shadow:0 1px 3px rgba(0,0,0,0.4);"></div>`,
-    iconSize: [16, 16],
-    iconAnchor: [8, 8],
+    html: `
+      <div class="marker-pin">
+        <div class="marker-badge" style="background:${color};">${emoji}</div>
+        <div class="marker-tail" style="border-top-color:${color};"></div>
+      </div>
+    `,
+    iconSize: [32, 36],
+    iconAnchor: [16, 36],
   });
 }
 
@@ -116,11 +134,19 @@ function ensureUrl(url) {
 }
 
 function popupHtml(site) {
-  const typeLabel = site.type === "food" ? "Food scrap drop-off" : "Electronics drop-off";
-  let html = `<strong>${site.name}</strong><br/>${typeLabel}<br/>${site.address}<br/>${site.hours}`;
-  const href = ensureUrl(site.website);
-  if (href) html += `<br/><a href="${href}" target="_blank" rel="noopener">Website</a>`;
-  return html;
+  if (site.type === "food") {
+    const seasonality = site.openMonths || "Year-round";
+    let html = `<strong>${site.name}</strong><br/>`;
+    html += `Food scrap drop-off &middot; ${site.borough} &middot; ${seasonality}<br/>`;
+    html += `${site.address}<br/>${site.hours}<br/>`;
+    html += `Hosted by: ${site.hostedBy}`;
+    if (site.notes) html += `<br/>${site.notes}`;
+    const href = ensureUrl(site.website);
+    if (href) html += `<br/><a href="${href}" target="_blank" rel="noopener">Website</a>`;
+    return html;
+  }
+
+  return `<strong>${site.name}</strong><br/>Electronics drop-off &middot; ${site.borough}<br/>${site.address}`;
 }
 
 function renderMarkers(sites) {
@@ -136,6 +162,46 @@ function renderMarkers(sites) {
 // RESULTS LIST
 // ─────────────────────────────────────────────────────────
 
+function foodCardHtml(site) {
+  const seasonality = site.openMonths || "Year-round";
+  let html = `
+    <div class="card-row">
+      <div class="card-icon food">🥦</div>
+      <div class="card-main">
+        <div class="card-name">${site.name}</div>
+        <div class="card-address">${site.address}</div>
+      </div>
+    </div>
+    <div class="card-tags">
+      <span class="tag tag-borough">${site.borough}</span>
+      <span class="tag tag-type food">Food Scraps</span>
+      <span class="tag tag-season">${seasonality}</span>
+    </div>
+    <div class="card-hours">${site.hours}</div>
+    <div class="card-hosted">Hosted by: ${site.hostedBy}</div>
+  `;
+  if (site.notes) html += `<div class="card-notes">${site.notes}</div>`;
+  const href = ensureUrl(site.website);
+  if (href) html += `<a class="card-website" href="${href}" target="_blank" rel="noopener">Website</a>`;
+  return html;
+}
+
+function electronicsCardHtml(site) {
+  return `
+    <div class="card-row">
+      <div class="card-icon electronics">💻</div>
+      <div class="card-main">
+        <div class="card-name">${site.name}</div>
+        <div class="card-address">${site.address}</div>
+      </div>
+    </div>
+    <div class="card-tags">
+      <span class="tag tag-borough">${site.borough}</span>
+      <span class="tag tag-type electronics">Electronics</span>
+    </div>
+  `;
+}
+
 function renderList(sites) {
   const countEl = document.getElementById("results-count");
   const listEl = document.getElementById("results-items");
@@ -146,11 +212,7 @@ function renderList(sites) {
   sites.forEach((site) => {
     const li = document.createElement("li");
     li.className = "result-card";
-    li.innerHTML = `
-      <span class="card-type ${site.type}">${site.type === "food" ? "Food scraps" : "Electronics"}</span>
-      <div class="card-name">${site.name}</div>
-      <div class="card-address">${site.address}</div>
-    `;
+    li.innerHTML = site.type === "food" ? foodCardHtml(site) : electronicsCardHtml(site);
     li.addEventListener("click", () => {
       map.setView([site.lat, site.lng], 15);
       L.popup().setLatLng([site.lat, site.lng]).setContent(popupHtml(site)).openOn(map);

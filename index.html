@@ -12,7 +12,7 @@
 </head>
 <body>
 
-<header class="site-header">
+<!-- <header class="site-header">
   <div class="header-inner">
     <div class="brand">
       <span class="brand-mark">NYC</span>
@@ -20,9 +20,14 @@
     </div>
     <p class="tagline">Find where to recycle food scraps and electronics near you.</p>
   </div>
-</header>
+</header> -->
 
 <main>
+  <section class="hero">
+    <h1 class="hero-title">DumpSmart</h1>
+    <p class="hero-subhead">New York City can get dirty, find locations near you to get rid of waste you can't put in regular trash.</p>
+  </section>
+
   <section class="filter-bar">
     <div class="filter-group">
       <label for="borough-select">Borough</label>
@@ -64,7 +69,10 @@
 </main>
 
 <footer class="site-footer">
-  <p>Data from NYC Open Data. Built for a one-day hackathon.</p>
+  <div class="footer-inner">
+    <div class="footer-brand">DumpSmart</div>
+    <p class="footer-note">Data from <a href="https://data.cityofnewyork.us/" target="_blank" rel="noopener">NYC Open Data</a> &middot; Not affiliated with the City of New York &middot; For informational purposes only</p>
+  </div>
 </footer>
 
 <!-- Leaflet JS -->

@@ -54,6 +54,25 @@ body {
   opacity: 0.9;
 }
 
+/* Hero */
+.hero {
+  max-width: 1100px;
+  margin: 24px auto 0;
+  padding: 0 20px;
+  text-align: center;
+}
+.hero-title {
+  margin: 0;
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--civic-blue);
+}
+.hero-subhead {
+  margin: 8px 0 0;
+  font-size: 1rem;
+  color: #555;
+}
+
 /* Filter bar */
 .filter-bar {
   max-width: 1100px;
@@ -135,6 +154,65 @@ select, input[type="text"] {
   border-radius: var(--radius);
   border: 1px solid var(--line);
 }
+
+/* Map legend control */
+.map-legend {
+  background: white;
+  border: 2px solid rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.legend-dot.food { background: var(--compost-green); }
+.legend-dot.electronics { background: var(--civic-blue); }
+
+/* Map marker pin (circular emoji badge + pointer tail) */
+.marker-pin {
+  position: relative;
+  width: 32px;
+  height: 36px;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+}
+.marker-badge {
+  position: absolute;
+  top: 0;
+  left: 2px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 1;
+}
+.marker-tail {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 14px solid;
+}
 .results-list {
   background: white;
   border: 1px solid var(--line);
@@ -167,18 +245,27 @@ select, input[type="text"] {
   background: #f2f2f0;
   border-color: var(--line);
 }
-.result-card .card-type {
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 999px;
-  margin-bottom: 4px;
+.card-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
 }
-.card-type.food { background: #e5f0e5; color: var(--compost-green-dark); }
-.card-type.electronics { background: #e2f0ef; color: var(--ewaste-teal-dark); }
+.card-icon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+.card-icon.food { background: #e5f0e5; }
+.card-icon.electronics { background: #e2edfa; }
+.card-main {
+  flex: 1;
+  min-width: 0;
+}
 .result-card .card-name {
   font-weight: 700;
   font-size: 0.95rem;
@@ -187,12 +274,68 @@ select, input[type="text"] {
   font-size: 0.85rem;
   color: #555;
 }
+.result-card .card-hours,
+.result-card .card-hosted,
+.result-card .card-notes {
+  font-size: 0.85rem;
+  color: #555;
+  margin-top: 2px;
+}
+.result-card .card-website {
+  display: inline-block;
+  font-size: 0.85rem;
+  margin-top: 4px;
+  color: var(--civic-blue);
+}
+.card-tags {
+  display: flex;
+  gap: 6px;
+  margin: 6px 0 4px;
+  flex-wrap: wrap;
+}
+.tag {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: #e6e6e4;
+  color: #1a4b8c;
+}
+.tag-type.food {
+  background: #e1f0e1;
+  color: var(--compost-green-dark);
+}
+.tag-type.electronics {
+  background: #dfeaf9;
+  color: var(--civic-blue-dark);
+}
 
 .site-footer {
-  text-align: center;
+  padding: 20px;
+}
+.footer-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 20px;
+}
+.footer-brand {
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--civic-blue);
+}
+.footer-note {
+  margin: 0;
   font-size: 0.8rem;
   color: #777;
-  padding: 20px;
+}
+.footer-note a {
+  color: inherit;
 }
 
 @media (max-width: 760px) {
