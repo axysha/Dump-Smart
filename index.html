@@ -7,6 +7,8 @@
 
 <!-- Leaflet CSS -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<!-- Work Sans font -->
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="style.css" />
 </head>
@@ -41,6 +43,11 @@
       </select>
     </div>
 
+    <div class="filter-group search">
+      <label for="search-input">Search</label>
+      <input type="text" id="search-input" placeholder="Site name or address" />
+    </div>
+
     <div class="filter-group toggles">
       <label class="toggle-label">
         <input type="checkbox" id="toggle-food" checked />
@@ -50,11 +57,6 @@
         <input type="checkbox" id="toggle-electronics" checked />
         <span class="toggle-pill electronics">Electronics</span>
       </label>
-    </div>
-
-    <div class="filter-group search">
-      <label for="search-input">Search</label>
-      <input type="text" id="search-input" placeholder="Site name or address" />
     </div>
   </section>
 

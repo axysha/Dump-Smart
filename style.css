@@ -9,13 +9,14 @@
   --ewaste-teal-dark: #145a54;
   --line: #dcdcd8;
   --radius: 10px;
+  --content-max: 1100px;
 }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-family: 'Work Sans', system-ui, -apple-system, "Segoe UI", sans-serif;
   color: var(--ink);
   background: var(--paper);
 }
@@ -27,7 +28,7 @@ body {
   padding: 24px 20px;
 }
 .header-inner {
-  max-width: 1100px;
+  max-width: var(--content-max);
   margin: 0 auto;
 }
 .brand {
@@ -56,26 +57,26 @@ body {
 
 /* Hero */
 .hero {
-  max-width: 1100px;
+  max-width: var(--content-max);
   margin: 24px auto 0;
   padding: 0 20px;
   text-align: center;
 }
 .hero-title {
   margin: 0;
-  font-size: 2.2rem;
+  font-size: 2.5rem;
   font-weight: 800;
   color: var(--civic-blue);
 }
 .hero-subhead {
   margin: 8px 0 0;
-  font-size: 1rem;
+  font-size: 1.2rem;
   color: #555;
 }
 
 /* Filter bar */
 .filter-bar {
-  max-width: 1100px;
+  max-width: var(--content-max);
   margin: 20px auto 0;
   padding: 16px 20px;
   background: white;
@@ -131,20 +132,20 @@ select, input[type="text"] {
 }
 .toggle-label input:checked + .toggle-pill.food {
   background: var(--compost-green);
-  border-color: var(--compost-green);
+  border-color: var(--compost-green-dark);
   color: white;
 }
 .toggle-label input:checked + .toggle-pill.electronics {
-  background: var(--ewaste-teal);
-  border-color: var(--ewaste-teal);
+  background: var(--civic-blue);
+  border-color: var(--civic-blue-dark);
   color: white;
 }
 
 /* Results area: map + list */
 .results-area {
-  max-width: 1100px;
+  max-width: var(--content-max);
   margin: 16px auto 40px;
-  padding: 0 20px;
+  /* padding: 16px 20px; */
   display: grid;
   grid-template-columns: 2fr 1fr;
   gap: 16px;
@@ -153,6 +154,10 @@ select, input[type="text"] {
   height: 560px;
   border-radius: var(--radius);
   border: 1px solid var(--line);
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 /* Map legend control */
@@ -217,7 +222,7 @@ select, input[type="text"] {
   background: white;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 12px;
+  padding: 16px;
   height: 560px;
   overflow-y: auto;
 }
@@ -312,30 +317,38 @@ select, input[type="text"] {
 }
 
 .site-footer {
-  padding: 20px;
+  width: 100%;
+  background: var(--civic-blue);
+  padding: 20px 0;
+  box-sizing: border-box;
 }
 .footer-inner {
-  max-width: 1100px;
+  max-width: var(--content-max);
   margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 8px;
-  padding: 0 20px;
+  /* padding: 0 20px; */
 }
 .footer-brand {
-  font-weight: 800;
-  font-size: 1rem;
-  color: var(--civic-blue);
+  font-weight: 600;
+  font-size: 1.2rem;
+  color: var(--paper);
+  margin: 0;
+  flex: 0 0 auto;
 }
 .footer-note {
   margin: 0;
-  font-size: 0.8rem;
-  color: #777;
+  font-size: 0.9rem;
+  color: var(--paper);
+  text-align: right;
+  flex: 1 1 auto;
 }
 .footer-note a {
-  color: inherit;
+  color: var(--paper);
+  text-decoration: underline;
 }
 
 @media (max-width: 760px) {
